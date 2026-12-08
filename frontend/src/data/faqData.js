@@ -108,6 +108,7 @@ export const faqSessions = [
         "answer": "Wait until authorities say it is safe. Flood-damaged buildings and electrical systems may still be dangerous."
       }
     ]
+
   },
   {
     "id": "cyclones",
@@ -859,5 +860,132 @@ export const faqSessions = [
     ]
   }
 ];
+
+export const medicalFaqSessions = [
+  {
+    id: 'medical-burns',
+    title: 'Burns',
+    guidance: 'WHO burns first aid guidance.',
+    sources: [{ label: 'WHO: Burns', url: 'https://www.who.int/news-room/fact-sheets/detail/burns' }],
+    questions: [
+      { id: 1, question: 'What should I do first for a thermal burn?', answer: 'Make sure the area is safe. Cool the burn under cool, clean running water for about 20 minutes if available, while keeping the rest of the person warm. Remove jewellery or loose clothing near the burn, but do not pull away anything stuck to it.' },
+      { id: 2, question: 'Should I put ice, toothpaste, butter, or oil on a burn?', answer: 'No. Do not apply ice or household substances. After cooling, loosely cover the burn with a clean, non-stick dressing or cloth.' },
+      { id: 3, question: 'When does a burn need urgent medical help?', answer: 'Get urgent help for a large or deep burn, a chemical or electrical burn, burns to the face, hands, feet, or genitals, or any breathing difficulty or suspected smoke inhalation. Call 112 in India for a serious emergency.' },
+    ],
+  },
+  {
+    id: 'medical-snake-bites',
+    title: 'Snake Bites',
+    guidance: 'WHO South-East Asia snakebite guidance.',
+    sources: [{ label: 'WHO: Snakebite', url: 'https://www.who.int/health-topics/snakebite/snakebite' }],
+    questions: [
+      { id: 1, question: 'What should I do if someone may have been bitten by a snake?', answer: 'Move away from the snake, keep the person calm and still, and arrange urgent transport to a health facility. Keep the bitten limb still; remove rings or tight items before swelling begins.' },
+      { id: 2, question: 'Should I cut the bite, suck out venom, or tie a tight band above it?', answer: 'No. Do not cut or suck the wound, apply ice or electric shock, or tie a tight tourniquet. These actions can cause harm and delay effective care.' },
+      { id: 3, question: 'Should I try to catch or kill the snake?', answer: 'No. Do not approach or handle it. If it can be done from a safe distance, remember its appearance or take a photo without delaying medical care.' },
+    ],
+  },
+  {
+    id: 'medical-fractures',
+    title: 'Fractures',
+    guidance: 'WHO community first aid response guidance.',
+    sources: [{ label: 'WHO: Community First Aid Response', url: 'https://cdn.who.int/media/docs/default-source/integrated-health-services-%28ihs%29/csy/cfar-pocketguide.pdf' }],
+    questions: [
+      { id: 1, question: 'What should I do if I suspect a fracture?', answer: 'Keep the person and injured part still in the position found. Support it with soft padding and arrange medical assessment. Do not try to straighten the limb or push exposed bone back in.' },
+      { id: 2, question: 'Should I move someone who may have a neck, back, or hip fracture?', answer: 'Avoid moving them unless there is immediate danger. Call 112 and follow the emergency operator’s instructions.' },
+      { id: 3, question: 'What signs mean a suspected fracture is an emergency?', answer: 'Call 112 for an open wound with bone visible, severe bleeding, a badly deformed limb, numbness or loss of feeling, or signs of shock. Do not delay help to make a splint.' },
+    ],
+  },
+  {
+    id: 'medical-bleeding',
+    title: 'Bleeding',
+    guidance: 'American Red Cross severe bleeding first aid.',
+    sources: [{ label: 'Red Cross: Life-threatening bleeding', url: 'https://www.redcross.org/take-a-class/resources/learn-first-aid/bleeding-life-threatening-external' }],
+    questions: [
+      { id: 1, question: 'How can I help someone with severe external bleeding?', answer: 'Call 112 or have someone call. If safe, use gloves or a barrier and press firmly on the wound with clean cloth or gauze. Keep steady pressure while help is coming.' },
+      { id: 2, question: 'What if an object is stuck in the wound?', answer: 'Do not remove it or press directly on it. Apply pressure around the object and seek emergency care.' },
+      { id: 3, question: 'Should I use a tourniquet?', answer: 'A tourniquet may be used for life-threatening bleeding from an arm or leg when one is available and you know how to use it. Follow the device instructions or emergency dispatcher; do not loosen it yourself.' },
+    ],
+  },
+  {
+    id: 'medical-cpr',
+    title: 'CPR Instructions',
+    guidance: 'American Heart Association CPR guidance. Technique differs for adults, children, and infants.',
+    sources: [{ label: 'AHA: Hands-Only CPR', url: 'https://www.heart.org/en/explore-cpr-and-how-it-can-support-you-in-an-emergency' }],
+    questions: [
+      { id: 1, question: 'When should I call for help and start CPR?', answer: 'If a person is unresponsive and not breathing normally or is only gasping, call 112, ask someone to get an AED if available, and follow the dispatcher’s instructions. Start CPR if you can.' },
+      { id: 2, question: 'What is hands-only CPR for an adult or teenager?', answer: 'Place the person on a firm, flat surface. Push hard and fast in the centre of the chest, allow the chest to rise between pushes, and continue until help takes over or the person responds. Use an AED as soon as available and follow its prompts.' },
+      { id: 3, question: 'Is CPR the same for an infant or child?', answer: 'No. CPR technique can differ by age and situation. Call 112, follow the dispatcher’s guidance, and use age-appropriate CPR training if available.' },
+    ],
+  },
+  {
+    id: 'medical-heat-stroke',
+    title: 'Heat Stroke',
+    guidance: 'NHS heat exhaustion and heatstroke first aid guidance.',
+    sources: [{ label: 'NHS: Heat exhaustion and heatstroke', url: 'https://www.nhs.uk/conditions/heat-exhaustion-heatstroke/' }],
+    questions: [
+      { id: 1, question: 'How can I recognize possible heatstroke?', answer: 'Confusion, collapse, seizure, loss of consciousness, or very hot skin after heat exposure can signal heatstroke. Treat it as a medical emergency and call 112.' },
+      { id: 2, question: 'What can I do while help is coming?', answer: 'Move the person to a cooler place if safe, remove unnecessary outer clothing, and cool them quickly with cool water, wet cloths, or fanning. Stay with them and monitor breathing.' },
+      { id: 3, question: 'Should I give water to someone who is confused or unconscious?', answer: 'No. Do not give anything by mouth to someone who is confused, very drowsy, vomiting, or unconscious. Call 112 and follow the dispatcher’s instructions.' },
+    ],
+  },
+  {
+    id: 'medical-dehydration',
+    title: 'Dehydration',
+    guidance: 'NHS dehydration guidance and Red Cross first aid guidance.',
+    sources: [
+      { label: 'NHS: Dehydration', url: 'https://www.nhs.uk/conditions/dehydration/' },
+      { label: 'Red Cross: First aid guidelines', url: 'https://www.redcross.org/take-a-class/resources/guidelines' },
+    ],
+    questions: [
+      { id: 1, question: 'What can I do for someone who is thirsty and alert?', answer: 'Move them somewhere cool and offer frequent small sips of safe drinking water. Oral rehydration solution can help when fluid loss is from diarrhoea or vomiting; mix it exactly as the packet directs.' },
+      { id: 2, question: 'When is dehydration urgent?', answer: 'Get urgent medical help if the person is confused, unusually drowsy, fainting, unable to keep fluids down, or getting worse. Do not give drinks to someone who is not fully alert or cannot swallow safely.' },
+      { id: 3, question: 'Should I give a large amount of water all at once?', answer: 'No. If the person is fully alert and can swallow, offer small, frequent sips. Seek medical advice if symptoms are severe or continue.' },
+    ],
+  },
+  {
+    id: 'medical-poisoning',
+    title: 'Poisoning',
+    guidance: 'WHO poisoning first aid recommendations.',
+    sources: [{ label: 'WHO: Injury prevention and control, poisoning first aid', url: 'https://iris.who.int/bitstream/handle/10665/205348/B4649.pdf?isAllowed=y&sequence=1' }],
+    questions: [
+      { id: 1, question: 'What should I do if someone may have swallowed or touched poison?', answer: 'Call 112 for severe symptoms and seek urgent medical or poison-control advice. If safe, move them away from the substance. Keep the product container or a photo of its label for responders.' },
+      { id: 2, question: 'Should I make the person vomit or give them milk or another remedy?', answer: 'No. Do not induce vomiting, give food or drink, or try to neutralize the substance unless a qualified poison specialist or clinician tells you to.' },
+      { id: 3, question: 'What if fumes or a chemical got on the skin or eyes?', answer: 'Do not put yourself at risk. Move to fresh air if safe. For skin or eyes, rinse with plenty of clean water while arranging urgent professional advice; remove contaminated clothing if it can be done safely.' },
+    ],
+  },
+  {
+    id: 'medical-electric-shock',
+    title: 'Electric Shock',
+    guidance: 'NHS first aid guidance for electric shock.',
+    sources: [{ label: 'NHS Wales: First aid', url: 'https://111.wales.nhs.uk/encyclopaedia/f/article/firstaid/' }],
+    questions: [
+      { id: 1, question: 'Someone is in contact with electricity. Can I touch them?', answer: 'No. Do not touch the person or the source while it may still be live. Switch off the mains power only if you can do so safely, then call 112.' },
+      { id: 2, question: 'What should I do once the power is off?', answer: 'Check whether the person responds and is breathing normally. Call 112. If they are not breathing normally, begin CPR and use an AED if available, following the dispatcher’s instructions.' },
+      { id: 3, question: 'Does someone need medical assessment after an electric shock?', answer: 'Yes. An electric shock can cause hidden injury or affect the heart even if the person seems better. Arrange prompt medical assessment.' },
+    ],
+  },
+  {
+    id: 'medical-choking',
+    title: 'Choking',
+    guidance: 'American Heart Association 2025 CPR and choking guidance.',
+    sources: [{ label: 'AHA: 2025 CPR guideline updates', url: 'https://newsroom.heart.org/news/updated-cpr-guidelines-tackle-choking-response-opioid-related-emergencies-and-a-revised-chain-of-survival' }],
+    questions: [
+      { id: 1, question: 'What should I do if the person can still cough forcefully?', answer: 'Encourage them to keep coughing and watch closely. Call 112 if the blockage does not clear or their breathing worsens.' },
+      { id: 2, question: 'What should I do for a conscious adult or child with severe choking?', answer: 'Call 112 or direct someone to call. Current AHA guidance recommends cycles of 5 back blows followed by 5 abdominal thrusts until the object comes out or the person becomes unresponsive. Follow the emergency operator’s instructions.' },
+      { id: 3, question: 'What should I do if an infant is choking or the person becomes unresponsive?', answer: 'For an infant, do not use abdominal thrusts; current AHA guidance uses 5 back blows and 5 chest thrusts. If anyone becomes unresponsive, call 112 and begin CPR if you can. Do not do a blind finger sweep.' },
+    ],
+  },
+  {
+    id: 'medical-animal-bites',
+    title: 'Animal Bites',
+    guidance: 'WHO animal bite and snakebite guidance.',
+    sources: [{ label: 'WHO: Animal bites', url: 'https://www.who.int/news-room/fact-sheets/detail/animal-bites' }],
+    questions: [
+      { id: 1, question: 'What should I do immediately after a bite or scratch?', answer: 'Once safe, wash and flush the wound thoroughly with soap and running water for 15 minutes. Apply firm pressure with clean cloth if it is bleeding heavily.' },
+      { id: 2, question: 'Do I need medical care if the wound looks small?', answer: 'Yes. Seek prompt medical assessment after a mammal bite or scratch to assess rabies prevention, infection, and tetanus. Do not wait for symptoms.' },
+      { id: 3, question: 'Should I try to catch the animal?', answer: 'No. Keep away from it. If safe, note what it looked like and where it went, and share that information with healthcare workers or local authorities.' },
+    ],
+  },
+]
 
 export const faqDocumentNote = 'Answers should follow current local authority instructions and link to reviewed guidance.';
