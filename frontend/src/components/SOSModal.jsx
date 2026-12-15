@@ -1,28 +1,6 @@
 
 import { X, Phone, ShieldAlert } from 'lucide-react'
-
-const emergencyContacts = [
-  {
-    name: 'National Emergency',
-    number: '112',
-    description: 'Police, fire and medical emergencies',
-  },
-  {
-    name: 'Ambulance',
-    number: '108',
-    description: 'Emergency medical assistance',
-  },
-  {
-    name: 'Fire & Rescue',
-    number: '101',
-    description: 'Fire and rescue services',
-  },
-  {
-    name: 'Police',
-    number: '100',
-    description: 'Police assistance',
-  },
-]
+import { emergencyContacts } from '../data/emergencyContacts'
 
 function SOSModal({ isOpen, onClose }) {
   if (!isOpen) return null
