@@ -1,70 +1,47 @@
+"""Token-aware text chunking with overlap and document metadata retention."""
+
 
 def chunk_text(
     text: str,
     tokenizer,
     max_tokens: int = 240,
-    overlap_tokens: int = 30
+    overlap_tokens: int = 30,
 ) -> list[str]:
-    """Create token-limited chunks while retaining paragraph boundaries."""
-
+    """Split text into bounded chunks, preserving paragraph boundaries where possible."""
     if max_tokens <= 0:
         raise ValueError("max_tokens must be positive.")
-
     if overlap_tokens < 0 or overlap_tokens >= max_tokens:
-        raise ValueError("Invalid overlap_tokens value.")
+        raise ValueError("overlap_tokens must be between zero and max_tokens - 1.")
 
-    paragraphs = [
-        paragraph.strip()
-        for paragraph in text.split("\n")
-        if paragraph.strip()
-    ]
-
-    separator = tokenizer.encode("\n", add_special_tokens=False)
-
+    paragraphs = [part.strip() for part in text.splitlines() if part.strip()]
+    separator_ids = tokenizer.encode("\n", add_special_tokens=False)
     segments = []
-
-    # Tokenize each paragraph and split oversized paragraphs.
     for paragraph in paragraphs:
-        token_ids = tokenizer.encode(
-            paragraph,
-            add_special_tokens=False
+        token_ids = tokenizer.encode(paragraph, add_special_tokens=False)
+        segments.extend(
+            token_ids[offset:offset + max_tokens]
+            for offset in range(0, len(token_ids), max_tokens)
         )
-
-        for start in range(0, len(token_ids), max_tokens):
-            segments.append(token_ids[start:start + max_tokens])
 
     chunks = []
     current = []
-
     for segment in segments:
-        separator_ids = separator if current else []
-        candidate = current + separator_ids + segment
-
-        if len(candidate) <= max_tokens:
-            current = candidate
+        joiner = separator_ids if current else []
+        if len(current) + len(joiner) + len(segment) <= max_tokens:
+            current.extend(joiner)
+            current.extend(segment)
             continue
 
         if current:
-            chunks.append(tokenizer.decode(
-                current,
-                skip_special_tokens=True
-            ).strip())
-
+            chunks.append(tokenizer.decode(current, skip_special_tokens=True).strip())
         overlap = current[-overlap_tokens:] if overlap_tokens else []
-
-        available = max_tokens - len(segment)
-
-        if len(overlap) > available:
-            overlap = overlap[-available:] if available > 0 else []
-
+        room_for_overlap = max_tokens - len(segment)
+        if len(overlap) > room_for_overlap:
+            overlap = overlap[-room_for_overlap:] if room_for_overlap else []
         current = overlap + segment
 
     if current:
-        chunks.append(tokenizer.decode(
-            current,
-            skip_special_tokens=True
-        ).strip())
-
+        chunks.append(tokenizer.decode(current, skip_special_tokens=True).strip())
     return [chunk for chunk in chunks if chunk]
 
 
@@ -72,27 +49,16 @@ def chunk_documents(
     documents: list[dict],
     tokenizer,
     max_tokens: int = 240,
-    overlap_tokens: int = 30
+    overlap_tokens: int = 30,
 ) -> list[dict]:
-    """Chunk documents and preserve their metadata."""
-
-    all_chunks = []
-
+    """Chunk each document and attach stable per-document chunk indices."""
+    chunks = []
     for document in documents:
-        chunks = chunk_text(
-            document["text"],
-            tokenizer=tokenizer,
-            max_tokens=max_tokens,
-            overlap_tokens=overlap_tokens
-        )
-
-        for index, chunk in enumerate(chunks):
-            all_chunks.append({
-                "text": chunk,
-                "metadata": {
-                    **document["metadata"],
-                    "chunk_index": index
-                }
+        for index, text in enumerate(chunk_text(
+            document["text"], tokenizer, max_tokens, overlap_tokens
+        )):
+            chunks.append({
+                "text": text,
+                "metadata": {**document["metadata"], "chunk_index": index},
             })
-
-    return all_chunks
+    return chunks

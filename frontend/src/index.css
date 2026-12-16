@@ -1,14 +1,101 @@
-
 @import "tailwindcss";
 
+/* SurakshaAI design tokens. Keep semantic colors here so components can share
+   the same palette without repeating raw color values. */
 :root {
-  font-family: Inter, Arial, sans-serif;
-  color: #f8fafc;
-  background: #080d19;
+  color-scheme: light;
+
+  --suraksha-color-primary: #087f5b;
+  --suraksha-color-primary-hover: #065f46;
+  --suraksha-color-primary-soft: #eaf5f0;
+  --suraksha-color-secondary: #10b981;
+  --suraksha-color-secondary-hover: #087f5b;
+  --suraksha-color-secondary-soft: #e9fbf4;
+  --suraksha-color-background: #f7f9f8;
+  --suraksha-color-surface: #ffffff;
+  --suraksha-color-emergency: #dc2626;
+  --suraksha-color-emergency-hover: #b91c1c;
+  --suraksha-color-emergency-soft: #fef2f2;
+  --suraksha-color-text: #172b3a;
+  --suraksha-color-text-secondary: #64748b;
+  --suraksha-color-text-subtle: #64748b;
+  --suraksha-color-border: #e5eae7;
+  --suraksha-color-focus: #087f5b;
+
+  --suraksha-font-sans: Inter, "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --suraksha-text-display: 2.5rem;
+  --suraksha-text-page-title: 2rem;
+  --suraksha-text-section-title: 1.375rem;
+  --suraksha-text-card-title: 1.125rem;
+  --suraksha-text-body: 1rem;
+  --suraksha-text-description: 0.9375rem;
+  --suraksha-text-label: 0.8125rem;
+  --suraksha-text-small: 0.875rem;
+  --suraksha-text-caption: 0.75rem;
+  --suraksha-leading-tight: 1.2;
+  --suraksha-leading-heading: 1.35;
+  --suraksha-leading-body: 1.6;
+
+  /* Spacing follows Tailwind's 4px base scale (for example, p-4 = 1rem). */
+  --suraksha-space-1: 0.25rem;
+  --suraksha-space-2: 0.5rem;
+  --suraksha-space-3: 0.75rem;
+  --suraksha-space-4: 1rem;
+  --suraksha-space-5: 1.25rem;
+  --suraksha-space-6: 1.5rem;
+  --suraksha-space-8: 2rem;
+  --suraksha-space-10: 2.5rem;
+  --suraksha-space-12: 3rem;
+  --suraksha-space-16: 4rem;
+
+  --suraksha-radius-control: 0.75rem;
+  --suraksha-radius-card: 1rem;
+  --suraksha-radius-panel: 1.25rem;
+  --suraksha-radius-pill: 9999px;
+  --suraksha-shadow-card: 0 1px 2px rgb(23 43 58 / 4%), 0 4px 12px rgb(23 43 58 / 4%);
+  --suraksha-shadow-raised: 0 6px 18px rgb(23 43 58 / 8%);
+
+  font-family: var(--suraksha-font-sans);
+  color: var(--suraksha-color-text);
+  background: var(--suraksha-color-background);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Expose the semantic palette and breakpoints to Tailwind utility classes. */
+@theme inline {
+  --color-brand-primary: var(--suraksha-color-primary);
+  --color-brand-primary-hover: var(--suraksha-color-primary-hover);
+  --color-brand-primary-soft: var(--suraksha-color-primary-soft);
+  --color-brand-secondary: var(--suraksha-color-secondary);
+  --color-brand-secondary-hover: var(--suraksha-color-secondary-hover);
+  --color-brand-secondary-soft: var(--suraksha-color-secondary-soft);
+  --color-app-background: var(--suraksha-color-background);
+  --color-app-surface: var(--suraksha-color-surface);
+  --color-emergency: var(--suraksha-color-emergency);
+  --color-emergency-hover: var(--suraksha-color-emergency-hover);
+  --color-emergency-soft: var(--suraksha-color-emergency-soft);
+  --color-text-primary: var(--suraksha-color-text);
+  --color-text-secondary: var(--suraksha-color-text-secondary);
+  --color-text-subtle: var(--suraksha-color-text-subtle);
+  --color-app-border: var(--suraksha-color-border);
+  --color-focus-ring: var(--suraksha-color-focus);
+
+  --radius-control: var(--suraksha-radius-control);
+  --radius-card: var(--suraksha-radius-card);
+  --radius-panel: var(--suraksha-radius-panel);
+  --shadow-card: var(--suraksha-shadow-card);
+  --shadow-raised: var(--suraksha-shadow-raised);
+
+  /* xs is an additional compact breakpoint; the others match Tailwind defaults. */
+  --breakpoint-xs: 30rem;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
 }
 
 * {
@@ -16,27 +103,256 @@
 }
 
 html {
-  min-width: 320px;
+  min-width: 0;
   min-height: 100%;
+  background: var(--suraksha-color-background);
 }
 
 body {
-  margin: 0;
-  min-width: 320px;
+  min-width: 0;
   min-height: 100vh;
+  margin: 0;
+  font-family: var(--suraksha-font-sans);
+  color: var(--suraksha-color-text);
+  background: var(--suraksha-color-background);
+  font-size: var(--suraksha-text-body);
+  line-height: var(--suraksha-leading-body);
 }
 
-button {
+button,
+input,
+textarea,
+select {
   font: inherit;
 }
 
-button:focus-visible,
-a:focus-visible {
-  outline: 2px solid #60a5fa;
-  outline-offset: 4px;
+:where(button, a, input, textarea, select, [tabindex]):focus-visible {
+  outline: 3px solid var(--suraksha-color-focus);
+  outline-offset: 3px;
 }
 
 ::selection {
-  background: #2563eb;
-  color: white;
+  color: var(--suraksha-color-surface);
+  background: var(--suraksha-color-primary);
+}
+
+@layer components {
+  .ui-text-display {
+    font-size: var(--suraksha-text-display);
+    font-weight: 750;
+    line-height: var(--suraksha-leading-tight);
+    letter-spacing: -0.04em;
+    color: var(--suraksha-color-text);
+  }
+
+  .ui-text-page-title {
+    font-size: var(--suraksha-text-page-title);
+    font-weight: 700;
+    line-height: var(--suraksha-leading-heading);
+    letter-spacing: -0.025em;
+    color: var(--suraksha-color-text);
+  }
+
+  .ui-text-section-title {
+    font-size: var(--suraksha-text-section-title);
+    font-weight: 650;
+    line-height: var(--suraksha-leading-heading);
+    letter-spacing: -0.015em;
+    color: var(--suraksha-color-text);
+  }
+
+  .ui-text-card-title {
+    font-size: var(--suraksha-text-card-title);
+    font-weight: 650;
+    line-height: var(--suraksha-leading-heading);
+    color: var(--suraksha-color-text);
+  }
+
+  .ui-text-body {
+    font-size: var(--suraksha-text-body);
+    line-height: var(--suraksha-leading-body);
+    color: var(--suraksha-color-text);
+  }
+
+  .ui-text-description {
+    font-size: var(--suraksha-text-description);
+    line-height: var(--suraksha-leading-body);
+    color: var(--suraksha-color-text-secondary);
+  }
+
+  .ui-text-label {
+    font-size: var(--suraksha-text-label);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--suraksha-color-text);
+  }
+
+  .ui-text-secondary {
+    color: var(--suraksha-color-text-secondary);
+  }
+
+  .ui-text-caption {
+    font-size: var(--suraksha-text-caption);
+    line-height: 1.5;
+    color: var(--suraksha-color-text-secondary);
+  }
+
+  .ui-button {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: var(--suraksha-space-2);
+    padding: var(--suraksha-space-3) var(--suraksha-space-4);
+    border: 1px solid transparent;
+    border-radius: var(--suraksha-radius-control);
+    font-weight: 650;
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  }
+
+  .ui-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .ui-button:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .ui-button--primary {
+    color: var(--suraksha-color-surface);
+    background: var(--suraksha-color-primary);
+    box-shadow: 0 1px 2px rgb(6 95 70 / 12%);
+  }
+
+  .ui-button--primary:hover:not(:disabled) {
+    background: var(--suraksha-color-primary-hover);
+    box-shadow: 0 2px 5px rgb(6 95 70 / 16%);
+  }
+
+  .ui-button--secondary {
+    color: var(--suraksha-color-primary);
+    border-color: var(--suraksha-color-border);
+    background: var(--suraksha-color-surface);
+  }
+
+  .ui-button--secondary:hover:not(:disabled) {
+    border-color: var(--suraksha-color-primary);
+    background: var(--suraksha-color-primary-soft);
+  }
+
+  .ui-button--emergency {
+    color: var(--suraksha-color-surface);
+    background: var(--suraksha-color-emergency);
+    box-shadow: 0 1px 2px rgb(185 28 28 / 12%);
+  }
+
+  .ui-button--emergency:hover:not(:disabled) {
+    background: var(--suraksha-color-emergency-hover);
+  }
+
+  .ui-button--quiet {
+    color: var(--suraksha-color-text-secondary);
+    background: transparent;
+  }
+
+  .ui-button--quiet:hover:not(:disabled) {
+    color: var(--suraksha-color-primary);
+    background: var(--suraksha-color-primary-soft);
+  }
+
+  .ui-button:focus-visible {
+    outline: 3px solid var(--suraksha-color-focus);
+    outline-offset: 3px;
+  }
+
+  .ui-card {
+    padding: var(--suraksha-space-6);
+    border: 1px solid var(--suraksha-color-border);
+    border-radius: var(--suraksha-radius-card);
+    background: var(--suraksha-color-surface);
+    box-shadow: var(--suraksha-shadow-card);
+  }
+
+  .ui-card--interactive {
+    transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  }
+
+  .ui-card--interactive:hover {
+    border-color: color-mix(in srgb, var(--suraksha-color-primary) 35%, var(--suraksha-color-border));
+    box-shadow: var(--suraksha-shadow-raised);
+    transform: translateY(-1px);
+  }
+
+  .ui-card--interactive:active {
+    box-shadow: var(--suraksha-shadow-card);
+    transform: translateY(0);
+  }
+
+  .ui-input {
+    display: block;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: var(--suraksha-space-3) var(--suraksha-space-4);
+    border: 1px solid var(--suraksha-color-border);
+    border-radius: var(--suraksha-radius-control);
+    color: var(--suraksha-color-text);
+    background: var(--suraksha-color-surface);
+    transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  }
+
+  .ui-input::placeholder {
+    color: var(--suraksha-color-text-subtle);
+  }
+
+  .ui-input:focus-visible {
+    border-color: var(--suraksha-color-primary);
+    outline: 3px solid var(--suraksha-color-focus);
+    outline-offset: 2px;
+  }
+
+  .ui-input:disabled {
+    cursor: not-allowed;
+    color: var(--suraksha-color-text-secondary);
+    background: var(--suraksha-color-background);
+  }
+
+  .ui-icon {
+    display: inline-flex;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--suraksha-radius-control);
+    color: var(--suraksha-color-primary);
+    background: var(--suraksha-color-primary-soft);
+  }
+
+  .ui-icon--emergency {
+    color: var(--suraksha-color-emergency);
+    background: var(--suraksha-color-emergency-soft);
+  }
+}
+
+@media (max-width: 39.99rem) {
+  :root {
+    --suraksha-text-display: 2rem;
+    --suraksha-text-page-title: 1.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

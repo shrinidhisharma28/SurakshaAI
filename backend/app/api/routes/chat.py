@@ -1,6 +1,12 @@
+"""Chat-related retrieval endpoints (retrieval only; no answer generation)."""
+
+import logging
+
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
+
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/chat", tags=["Chat"])
 
 
@@ -24,44 +30,42 @@ class ChatResponse(BaseModel):
 
 
 @router.post("/retrieve", response_model=ChatResponse)
-def retrieve_information(
-    request_data: ChatRequest,
-    request: Request
-):
+def retrieve_information(request_data: ChatRequest, request: Request):
+    """Return matching local knowledge excerpts; this endpoint does not generate advice."""
+    retriever = request.app.state.retriever
+    if retriever is None:
+        with request.app.state.retriever_lock:
+            retriever = request.app.state.retriever
+            if retriever is None:
+                try:
+                    from app.rag.retriever import Retriever
+                    retriever = Retriever()
+                    request.app.state.retriever = retriever
+                except Exception as error:
+                    logger.exception("Could not initialize the local knowledge retriever")
+                    raise HTTPException(
+                        status_code=503,
+                        detail="Local knowledge retrieval is unavailable.",
+                    ) from error
+
     try:
-        # Load the retriever once and reuse it for subsequent requests.
-        if not hasattr(request.app.state, "retriever"):
-            from app.rag.retriever import Retriever
-            request.app.state.retriever = Retriever()
-
-        retriever = request.app.state.retriever
-
-        results = retriever.retrieve(
-            query=request_data.query,
-            top_k=request_data.top_k
-        )
-
-        formatted_results = []
-
-        for result in results:
-            metadata = result.get("metadata", {})
-
-            formatted_results.append({
-                "text": result["text"],
-                "source": metadata.get("source"),
-                "page": metadata.get("page"),
-                "chunk_index": metadata.get("chunk_index"),
-                "similarity": result["similarity"]
-            })
-
-        return {
-            "query": request_data.query,
-            "mode": "rag_only",
-            "results": formatted_results
-        }
-
+        results = retriever.retrieve(request_data.query, top_k=request_data.top_k)
     except Exception as error:
+        logger.exception("Local knowledge retrieval failed")
         raise HTTPException(
-            status_code=500,
-            detail=f"Retrieval failed: {str(error)}"
-        )
+            status_code=503,
+            detail="Local knowledge retrieval is unavailable.",
+        ) from error
+
+    formatted = []
+    for result in results:
+        metadata = result.get("metadata", {})
+        formatted.append({
+            "text": result["text"],
+            "source": metadata.get("source"),
+            "page": metadata.get("page"),
+            "chunk_index": metadata.get("chunk_index"),
+            "similarity": result["similarity"],
+        })
+
+    return {"query": request_data.query, "mode": "rag_only", "results": formatted}
