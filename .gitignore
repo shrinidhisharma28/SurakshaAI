@@ -33,3 +33,4 @@ htmlcov/
 # Generated data
 data/processed/*
 !data/processed/.gitkeep
+backend/storage/chroma_db/
