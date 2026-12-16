@@ -2,95 +2,88 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  AlertTriangle,
-  ArrowRight,
-  Check,
-  CircleAlert,
-  Clock3,
-  FileText,
-  HeartPulse,
-  LoaderCircle,
+  ArrowLeft,
   MessageCircle,
-  Plus,
   Send,
   ShieldCheck,
-  UserRound,
-  Wifi,
-  WifiOff,
+  LoaderCircle,
+  FileText,
+  AlertCircle
 } from 'lucide-react'
-import { checkBackendHealth } from '../api/backend'
+import { useState } from 'react'
 
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'
+const API_URL = 'http://127.0.0.1:8000/api/chat/retrieve'
 
-const CHAT_API_URL = `${API_BASE_URL}/api/chat/retrieve`
+function Chat() {
+  const [message, setMessage] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
-const suggestedPrompts = [
-  'Someone is bleeding.',
-  'Someone is unconscious.',
-  'I am trapped during a flood.',
-  'Someone has been bitten by a snake.',
-  'How do I perform CPR?',
-  'There is a fire nearby.',
-]
+  const [messages, setMessages] = useState([
+    {
+      role: 'assistant',
+      content:
+        'Welcome to SurakshaAI. Tell me what is happening, and I will retrieve relevant emergency guidance from our knowledge base.',
+      results: []
+    }
+  ])
 
-const sampleAssessmentQuestions = [
-  'Is the person conscious?',
-  'Is the person breathing?',
-  'Is there heavy bleeding?',
-]
+  async function handleSubmit(event) {
+    event.preventDefault()
 
-const assessmentOptions = ['Yes', 'No', 'Not sure']
+    const query = message.trim()
 
-function BackendStatus({ status }) {
-  const label =
-    status === 'checking'
-      ? 'Checking backend…'
-      : status === 'online'
-        ? 'Backend online'
-        : 'Backend offline'
+    if (!query || loading) return
 
-  const Icon =
-    status === 'checking'
-      ? LoaderCircle
-      : status === 'online'
-        ? Wifi
-        : WifiOff
+    setError('')
+    setMessage('')
 
-  const colorClass =
-    status === 'checking'
-      ? 'border-app-border bg-app-surface text-text-secondary'
-      : status === 'online'
-        ? 'border-brand-primary/20 bg-brand-primary-soft text-brand-primary'
-        : 'border-emergency/20 bg-emergency-soft text-emergency'
+    setMessages(previous => [
+      ...previous,
+      {
+        role: 'user',
+        content: query
+      }
+    ])
 
-  return (
-    <span
-      role="status"
-      aria-live="polite"
-      title="Checks whether the FastAPI backend is reachable."
-      className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-3 text-xs font-semibold ${colorClass}`}
-    >
-      <Icon
-        size={16}
-        className={status === 'checking' ? 'animate-spin' : ''}
-        aria-hidden="true"
-      />
-      {label}
-    </span>
-  )
-}
+    setLoading(true)
 
-function RetrievalResults({ results }) {
-  if (!results || results.length === 0) {
-    return (
-      <div className="mt-4 rounded-xl border border-app-border bg-app-background p-4">
-        <p className="text-sm text-text-secondary">
-          No document passages were returned for this question.
-          The current knowledge base may not contain the required information.
-        </p>
-      </div>
-    )
+    try {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          query,
+          top_k: 3
+        })
+      })
+
+      if (!response.ok) {
+        const errorData = await response.json()
+        throw new Error(
+          errorData.detail || 'Unable to retrieve information.'
+        )
+      }
+
+      const data = await response.json()
+
+      setMessages(previous => [
+        ...previous,
+        {
+          role: 'assistant',
+          content: data.results.length
+            ? 'Here is the relevant information retrieved from the knowledge base.'
+            : 'No relevant information was retrieved from the knowledge base.',
+          results: data.results
+        }
+      ])
+    } catch (err) {
+      setError(err.message || 'Could not connect to SurakshaAI backend.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -104,16 +97,9 @@ function RetrievalResults({ results }) {
         </span>
       </div>
 
-      {results.map((result, index) => (
-        <article
-          key={`${result.source}-${result.page}-${result.chunk_index}-${index}`}
-          className="rounded-xl border border-app-border bg-app-background p-4"
-        >
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-primary">
-              <FileText size={14} aria-hidden="true" />
-              Result {index + 1}
-            </span>
+      {/* Header */}
+      <header className="border-b border-slate-800 px-6 py-5">
+        <div className="mx-auto flex max-w-4xl items-center justify-between">
 
             <span className="rounded-full bg-brand-primary-soft px-2.5 py-1 text-xs font-semibold text-brand-primary">
               Similarity: {Number(result.similarity).toFixed(3)}
@@ -137,11 +123,10 @@ function RetrievalResults({ results }) {
               </span>
             )}
 
-            {result.chunk_index != null && (
-              <span>
-                Chunk: <strong className="font-medium text-text-primary">{result.chunk_index}</strong>
-              </span>
-            )}
+        {/* Heading */}
+        <div className="mb-6 text-center">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-500/15">
+            <MessageCircle className="text-blue-400" size={28} />
           </div>
         </article>
       ))}
@@ -154,378 +139,121 @@ function RetrievalResults({ results }) {
   )
 }
 
-function AssistantMessage({ message }) {
-  if (message.role === 'user') {
-    return (
-      <div className="flex min-w-0 justify-end gap-3">
-        <div className="max-w-[85%] break-words rounded-2xl rounded-br-md bg-brand-primary px-4 py-3 text-sm leading-6 text-white shadow-card sm:px-5">
-          {message.content}
+          <p className="mt-3 text-sm text-slate-400">
+            Describe your emergency or ask for safety guidance.
+          </p>
+
+          <span className="mt-3 inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-xs text-blue-300">
+            <span className="h-2 w-2 rounded-full bg-blue-400" />
+            RAG Knowledge Retrieval Mode
+          </span>
         </div>
 
-        <span
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-primary-soft text-brand-primary"
-          aria-hidden="true"
-        >
-          <UserRound size={18} />
-        </span>
-      </div>
-    )
-  }
+        {/* Conversation */}
+        <div className="flex-1 space-y-6 rounded-2xl border border-slate-800 bg-[#101C32] p-5">
 
-  const isError = message.role === 'service-status'
-
-  return (
-    <div className="flex min-w-0 items-start gap-3">
-      <span
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-primary-soft text-brand-primary"
-        aria-hidden="true"
-      >
-        <ShieldCheck size={19} />
-      </span>
-
-      <div
-        className={`min-w-0 max-w-[min(100%,44rem)] rounded-2xl rounded-tl-md border p-4 shadow-card sm:p-5 ${
-          isError
-            ? 'border-emergency/20 bg-emergency-soft'
-            : 'border-app-border bg-app-surface'
-        }`}
-      >
-        <p
-          className={`text-xs font-bold uppercase tracking-wide ${
-            isError ? 'text-emergency' : 'text-brand-primary'
-          }`}
-        >
-          {isError ? 'Service status' : 'SurakshaAI · RAG retrieval'}
-        </p>
-
-        <p className="mt-2 text-sm leading-6 text-text-primary">
-          {message.content}
-        </p>
-
-        {!isError && <RetrievalResults results={message.results} />}
-
-        {isError && (
-          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold">
-            <Link
-              to="/first-aid"
-              className="inline-flex items-center gap-1 text-brand-primary hover:text-brand-primary-hover"
+          {messages.map((item, index) => (
+            <div
+              key={index}
+              className={`flex gap-3 ${
+                item.role === 'user' ? 'justify-end' : 'justify-start'
+              }`}
             >
-              Browse First Aid
-              <ArrowRight size={15} aria-hidden="true" />
-            </Link>
 
-            <Link
-              to="/disaster-safety"
-              className="inline-flex items-center gap-1 text-brand-primary hover:text-brand-primary-hover"
-            >
-              Browse Disaster Safety
-              <ArrowRight size={15} aria-hidden="true" />
-            </Link>
-          </div>
-        )}
-      </div>
-    </div>
-  )
-}
+              {item.role === 'assistant' && (
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-600/20">
+                  <ShieldCheck size={20} className="text-blue-400" />
+                </div>
+              )}
 
-function AssessmentPreview({ onOptionSelect }) {
-  const [answers, setAnswers] = useState({})
+              <div className={`min-w-0 max-w-[90%] space-y-3 ${
+                item.role === 'user' ? 'items-end' : ''
+              }`}>
 
-  function chooseAnswer(question, answer) {
-    setAnswers((current) => ({
-      ...current,
-      [question]: answer,
-    }))
+                <div className={`rounded-xl p-4 ${
+                  item.role === 'user'
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-[#17253B] text-slate-200'
+                }`}>
+                  <p className="whitespace-pre-wrap text-sm leading-7">
+                    {item.content}
+                  </p>
+                </div>
 
-    onOptionSelect(question, answer)
-  }
+                {/* Retrieved results */}
+                {item.role === 'assistant' &&
+                  item.results?.length > 0 && (
+                    <div className="space-y-3">
 
-  return (
-    <section className="ui-card p-5" aria-labelledby="assessment-preview-title">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2
-          id="assessment-preview-title"
-          className="text-sm font-semibold text-text-primary"
-        >
-          Follow-up assessment UI
-        </h2>
+                      <p className="text-xs font-semibold uppercase tracking-wider text-blue-400">
+                        Retrieved Information
+                      </p>
 
-        <span className="rounded-full bg-app-background px-2.5 py-1 text-[0.68rem] font-semibold text-text-secondary">
-          Example only
-        </span>
-      </div>
+                      {item.results.map((result, resultIndex) => (
+                        <div
+                          key={resultIndex}
+                          className="rounded-xl border border-slate-700 bg-[#0B1527] p-4"
+                        >
+                          <div className="mb-3 flex items-center gap-2 text-blue-300">
+                            <FileText size={16} />
+                            <span className="text-xs font-semibold">
+                              Result {resultIndex + 1}
+                            </span>
+                          </div>
 
-      <p className="mb-4 text-xs leading-5 text-text-secondary">
-        This is a UI preview. Selecting an option sends it as a query to the
-        document retrieval service. It does not perform a medical assessment.
-      </p>
+                          <p className="whitespace-pre-wrap text-sm leading-7 text-slate-300">
+                            {result.text}
+                          </p>
 
-      <div className="space-y-4">
-        {sampleAssessmentQuestions.map((question) => (
-          <fieldset key={question} className="border-t border-app-border pt-3">
-            <legend className="text-xs font-medium leading-5 text-text-primary">
-              {question}
-            </legend>
+                          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-700 pt-3 text-xs text-slate-400">
 
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {assessmentOptions.map((option) => {
-                const selected = answers[question] === option
+                            <span className="flex items-center gap-1">
+                              <FileText size={13} />
+                              {result.source || 'Unknown source'}
+                            </span>
 
-                return (
-                  <button
-                    key={option}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => chooseAnswer(question, option)}
-                    className={`ui-button min-h-9 rounded-full px-3 py-1.5 text-xs ${
-                      selected
-                        ? 'ui-button--primary'
-                        : 'ui-button--secondary'
-                    }`}
-                  >
-                    {selected && (
-                      <Check size={13} className="mr-1 inline" aria-hidden="true" />
-                    )}
-                    {option}
-                  </button>
-                )
-              })}
+                            {result.page != null && (
+                              <span>
+                                Page {result.page}
+                              </span>
+                            )}
+
+                            <span>
+                              Similarity: {(result.similarity * 100).toFixed(1)}%
+                            </span>
+
+                          </div>
+                        </div>
+                      ))}
+
+                    </div>
+                  )}
+
+              </div>
             </div>
-          </fieldset>
-        ))}
-      </div>
-    </section>
-  )
-}
+          ))}
 
-function Chat() {
-  const [message, setMessage] = useState('')
-  const [messages, setMessages] = useState([])
-  const [isSending, setIsSending] = useState(false)
-
-  const [backendStatus, setBackendStatus] = useState(() =>
-    typeof navigator !== 'undefined' && navigator.onLine
-      ? 'checking'
-      : 'offline'
-  )
-
-  const inputRef = useRef(null)
-  const messageId = useRef(0)
-
-  // Check backend availability.
-  useEffect(() => {
-    let active = true
-    let activeController
-
-    async function refreshHealth() {
-      if (!navigator.onLine) {
-        if (active) setBackendStatus('offline')
-        return
-      }
-
-      activeController?.abort()
-
-      const requestController = new AbortController()
-      activeController = requestController
-
-      let timedOut = false
-
-      const requestTimeout = window.setTimeout(() => {
-        timedOut = true
-        requestController.abort()
-      }, 5000)
-
-      try {
-        await checkBackendHealth(requestController.signal)
-
-        if (active) {
-          setBackendStatus('online')
-        }
-      } catch (error) {
-        if (active && (error.name !== 'AbortError' || timedOut)) {
-          setBackendStatus('offline')
-        }
-      } finally {
-        window.clearTimeout(requestTimeout)
-      }
-    }
-
-    const handleOnline = () => {
-      setBackendStatus('checking')
-      void refreshHealth()
-    }
-
-    const handleOffline = () => {
-      activeController?.abort()
-      setBackendStatus('offline')
-    }
-
-    void refreshHealth()
-
-    window.addEventListener('online', handleOnline)
-    window.addEventListener('offline', handleOffline)
-
-    return () => {
-      active = false
-      activeController?.abort()
-
-      window.removeEventListener('online', handleOnline)
-      window.removeEventListener('offline', handleOffline)
-    }
-  }, [])
-
-  // Send the question to FastAPI and retrieve document passages.
-  async function submitMessage(text) {
-    const content = text.trim()
-
-    if (!content || isSending) return
-
-    messageId.current += 1
-
-    const currentId = messageId.current
-
-    const userMessage = {
-      id: `user-${currentId}`,
-      role: 'user',
-      content,
-    }
-
-    setMessages((current) => [...current, userMessage])
-    setMessage('')
-    setIsSending(true)
-
-    try {
-      const response = await fetch(CHAT_API_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          query: content,
-          top_k: 3,
-        }),
-      })
-
-      const data = await response.json()
-
-      if (!response.ok) {
-        throw new Error(
-          data.detail || `Backend request failed (${response.status})`
-        )
-      }
-
-      if (!Array.isArray(data.results)) {
-        throw new Error('The backend returned an unexpected response format.')
-      }
-
-      setBackendStatus('online')
-
-      const assistantMessage = {
-        id: `assistant-${currentId}`,
-        role: 'assistant',
-        content:
-          data.results.length > 0
-            ? `Retrieved ${data.results.length} document passages for your question.`
-            : 'The retrieval service did not return any document passages for this question.',
-        results: data.results,
-      }
-
-      setMessages((current) => [...current, assistantMessage])
-    } catch (error) {
-      // A network failure usually means the backend cannot be reached.
-      if (error instanceof TypeError) {
-        setBackendStatus('offline')
-      }
-
-      const errorMessage = {
-        id: `error-${currentId}`,
-        role: 'service-status',
-        content: `Unable to retrieve information. ${error.message}`,
-      }
-
-      setMessages((current) => [...current, errorMessage])
-    } finally {
-      setIsSending(false)
-      inputRef.current?.focus()
-    }
-  }
-
-  function handleSubmit(event) {
-    event.preventDefault()
-    void submitMessage(message)
-  }
-
-  function choosePrompt(prompt) {
-    setMessage(prompt)
-    inputRef.current?.focus()
-  }
-
-  function startNewConversation() {
-    setMessages([])
-    setMessage('')
-    inputRef.current?.focus()
-  }
-
-  function submitAssessmentChoice(question, answer) {
-    void submitMessage(`${question} ${answer}.`)
-  }
-
-  return (
-    <div className="min-h-screen bg-app-background text-text-primary">
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        <header className="mb-6 flex flex-col gap-4 border-b border-app-border pb-6 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="mb-1 text-xs font-bold uppercase tracking-[0.14em] text-brand-secondary">
-              Emergency support
-            </p>
-
-            <h1 className="ui-text-page-title">
-              AI Emergency Assistant
-            </h1>
-
-            <p className="mt-1 text-sm text-text-secondary">
-              Retrieve emergency information from the SurakshaAI knowledge base.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <BackendStatus status={backendStatus} />
-
-            <button
-              type="button"
-              onClick={startNewConversation}
-              disabled={isSending}
-              className="ui-button ui-button--secondary min-h-10 px-3 text-sm"
-            >
-              <Plus size={17} aria-hidden="true" />
-              New conversation
-            </button>
-          </div>
-        </header>
-
-        <div
-          role="alert"
-          className="mb-6 flex flex-col gap-3 rounded-panel border border-emergency/25 bg-emergency-soft p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
-        >
-          <div className="flex items-start gap-3">
-            <AlertTriangle
-              size={20}
-              className="mt-0.5 shrink-0 text-emergency"
-              aria-hidden="true"
-            />
-
-            <div>
-              <p className="text-sm font-bold text-emergency">
-                Immediate danger? Call emergency services.
-              </p>
-
-              <p className="mt-1 text-sm leading-6 text-text-secondary">
-                In India, call 112. This assistant cannot dispatch help.
-                It currently retrieves document information and does not
-                generate AI medical or emergency instructions.
-              </p>
+          {/* Loading indicator */}
+          {loading && (
+            <div className="flex items-center gap-3 text-sm text-blue-300">
+              <LoaderCircle size={20} className="animate-spin" />
+              Searching the emergency knowledge base...
             </div>
-          </div>
+          )}
+
+          {/* Error message */}
+          {error && (
+            <div className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
+              <AlertCircle size={18} className="mt-0.5 shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <p className="text-xs leading-5 text-slate-500">
+            If you are in immediate danger, contact emergency services directly.
+            In India, dial 112. Retrieved information should not replace
+            emergency responders or professional medical care.
+          </p>
 
           <a
             href="tel:112"
@@ -536,27 +264,36 @@ function Chat() {
           </a>
         </div>
 
-        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
-          <section
-            className="ui-card flex min-h-[34rem] flex-col overflow-hidden p-0"
-            aria-label="Assistant conversation"
+        {/* Input */}
+        <form
+          onSubmit={handleSubmit}
+          className="mt-5 flex items-center gap-3 rounded-xl border border-slate-700 bg-[#101C32] p-3"
+        >
+          <input
+            type="text"
+            value={message}
+            onChange={(event) => setMessage(event.target.value)}
+            disabled={loading}
+            placeholder="Describe your situation..."
+            className="min-w-0 flex-1 bg-transparent px-2 py-2 text-sm text-white outline-none placeholder:text-slate-500 disabled:opacity-50"
+          />
+
+          <button
+            type="submit"
+            disabled={!message.trim() || loading}
+            aria-label="Send message"
+            className="rounded-lg bg-blue-600 p-3 text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <div className="flex items-center justify-between gap-3 border-b border-app-border px-4 py-3 sm:px-5">
-              <div className="flex items-center gap-2.5">
-                <span className="ui-icon h-9 w-9 rounded-xl" aria-hidden="true">
-                  <MessageCircle size={18} />
-                </span>
+            {loading
+              ? <LoaderCircle size={19} className="animate-spin" />
+              : <Send size={19} />
+            }
+          </button>
+        </form>
 
-                <div>
-                  <h2 className="text-sm font-semibold text-text-primary">
-                    Conversation
-                  </h2>
-
-                  <p className="text-xs text-text-secondary">
-                    Current page session only · not saved
-                  </p>
-                </div>
-              </div>
+        <p className="mt-3 text-center text-xs text-slate-600">
+          Powered by SurakshaAI RAG retrieval · LLM generation not yet enabled
+        </p>
 
               {messages.length > 0 && (
                 <span className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
